@@ -85,6 +85,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// 用于恢复系统导航栏的显示，默认NO
 @property (nonatomic, assign) BOOL gk_restoreSystemNavBar;
 
+/// 是否将自定义导航栏高度计入系统安全区(additionalSafeAreaInsets)，默认NO
+/// 开启后布局可直接用 self.view.mas_safeAreaLayoutGuideTop，无需再手动 + 导航栏高度
+/// 在 setupCustomConfigure 的 block 中设置即可生效
+@property (nonatomic, assign) BOOL gk_safeAreaIncludeNavBar;
+
 /// 单例，设置一次全局使用
 + (instancetype)sharedInstance;
 

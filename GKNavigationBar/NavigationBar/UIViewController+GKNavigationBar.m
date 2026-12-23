@@ -776,6 +776,20 @@ static char kAssociatedObjectKey_navItemRightSpace;
     }
     self.gk_navigationBar.frame = CGRectMake(0, 0, self.view.frame.size.width, navBarH);
     [self.gk_navigationBar layoutSubviews];
+    
+    // 将自定义导航栏高度计入系统安全区，使 safeAreaLayoutGuideTop 落到导航栏底部。
+    // 默认关闭(GKConfigure.gk_safeAreaIncludeNavBar = NO)，不影响 fork 的其它项目。
+    UIEdgeInsets addition = self.additionalSafeAreaInsets;
+    CGFloat targetTop = 0;
+    if (GKConfigure.gk_safeAreaIncludeNavBar && self.gk_NavBarInit && !self.gk_navigationBar.hidden) {
+        // 全屏时系统 safeArea 已含状态栏，只补导航条高度；半屏时 safeArea 不含导航栏，补整个导航栏高度
+        targetTop = isNonFullScreen ? navBarH : [UIDevice navBarHeight];
+    }
+    // 差值判断避免重复设置触发 layout 循环
+    if (ABS(addition.top - targetTop) > 0.5) {
+        addition.top = targetTop;
+        self.additionalSafeAreaInsets = addition;
+    }
 }
 
 - (void)hiddenSystemNavBar {

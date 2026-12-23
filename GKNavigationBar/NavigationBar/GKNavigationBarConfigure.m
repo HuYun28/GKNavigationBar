@@ -54,6 +54,8 @@
     
     self.statusBarHidden = NO;
     self.statusBarStyle = UIStatusBarStyleDefault;
+    
+    self.gk_safeAreaIncludeNavBar = NO;
 }
 
 - (void)setupCustomConfigure:(void (^)(GKNavigationBarConfigure * _Nonnull))block {
