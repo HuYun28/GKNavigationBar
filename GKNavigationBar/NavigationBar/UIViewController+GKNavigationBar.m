@@ -782,8 +782,9 @@ static char kAssociatedObjectKey_navItemRightSpace;
     UIEdgeInsets addition = self.additionalSafeAreaInsets;
     CGFloat targetTop = 0;
     if (GKConfigure.gk_safeAreaIncludeNavBar && self.gk_NavBarInit && !self.gk_navigationBar.hidden) {
-        // 全屏时系统 safeArea 已含状态栏，只补导航条高度；半屏时 safeArea 不含导航栏，补整个导航栏高度
-        targetTop = isNonFullScreen ? navBarH : [UIDevice navBarHeight];
+        // 系统 safeArea 已覆盖的部分只补差值，避免 Duo 单行（bar 已含状态栏）重复叠加：
+        // 常规 iPhone：navBarFullHeight(54+59) - 59 = 54；Duo 单行：82 - 82 = 0；半屏：70 - 0 = 70
+        targetTop = MAX(0.0, navBarH - [UIDevice safeAreaInsets].top);
     }
     // 差值判断避免重复设置触发 layout 循环
     if (ABS(addition.top - targetTop) > 0.5) {

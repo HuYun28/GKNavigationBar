@@ -47,6 +47,11 @@
                     frame.origin.y = self.frame.size.height - frame.size.height;
                 } else {
                     frame.origin.y = self.frame.size.height - (self.gk_nonFullScreen ? navBarHNFS : navBarH);
+                    if ([GKNavigationBarConfigure gk_shouldUseDuoHorizontalBarForViewController:self.viewController]) {
+                        // Duo 单行：内容视图内部标题/按钮锚定在顶部，先按 (barH-54)/2 居中，
+                        // 再补 8pt 修正 UIKit 内容视图内部偏移，使与水平状态栏（时间/WiFi）齐平
+                        frame.origin.y += MAX(0.0, (self.frame.size.height - 54.0) / 2.0) + 8.0;
+                    }
                 }
                 obj.frame = frame;
             }

@@ -90,6 +90,16 @@ NS_ASSUME_NONNULL_BEGIN
 /// 在 setupCustomConfigure 的 block 中设置即可生效
 @property (nonatomic, assign) BOOL gk_safeAreaIncludeNavBar;
 
+/// iPhone Duo 单行导航栏开关（默认NO）：展开态且竖条关闭(.disabled)时，
+/// 状态栏不另占高度，navBarForIphone 直接返回顶部安全区，右侧 item 避开水平状态栏
+@property (nonatomic, assign) BOOL gk_duoHorizontalBarEnabled;
+
+/// 右侧状态栏预留宽度（避开 时间/WiFi），默认 100pt
+@property (nonatomic, assign) CGFloat gk_duoStatusBarRightReserve;
+
+/// 当前 VC 是否应用 Duo 单行导航栏布局
++ (BOOL)gk_shouldUseDuoHorizontalBarForViewController:(UIViewController *)vc;
+
 /// 单例，设置一次全局使用
 + (instancetype)sharedInstance;
 

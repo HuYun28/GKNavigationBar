@@ -10,6 +10,15 @@
 #import "GKNavigationBarDefine.h"
 #import "GKNavigationBarConfigure.h"
 
+static CGFloat GKEffectiveNavItemRightSpace(void) {
+    CGFloat rightSpace = GKConfigure.gk_navItemRightSpace;
+    if ([GKNavigationBarConfigure gk_shouldUseDuoHorizontalBarForViewController:[GKConfigure visibleViewController]]) {
+        // Duo 单行：右侧留出水平状态栏（时间/WiFi）宽度，避免 item 被状态栏压住
+        rightSpace = MAX(rightSpace, GKConfigure.gk_duoStatusBarRightReserve);
+    }
+    return rightSpace;
+}
+
 @implementation UINavigationItem (GKNavigationBar)
 
 // iOS 11之前，通过添加空UIBarButtonItem调整间距
@@ -86,7 +95,7 @@
 - (void)gk_setRightBarButtonItems:(NSArray<UIBarButtonItem *> *)rightBarButtonItems animated:(BOOL)animated {
     if (!GKConfigure.fixNavItemSpaceDisabled && rightBarButtonItems.count) {//存在按钮且需要调节
         UIBarButtonItem *firstItem = rightBarButtonItems.firstObject;
-        CGFloat width = GKConfigure.gk_navItemRightSpace - GKConfigure.gk_fixedSpace;
+        CGFloat width = GKEffectiveNavItemRightSpace() - GKConfigure.gk_fixedSpace;
         if (firstItem.width == width) {//已经存在space
             [self gk_setRightBarButtonItems:rightBarButtonItems animated:animated];
         } else {
@@ -159,7 +168,7 @@
     if (GKConfigure.fixNavItemSpaceDisabled) return;
     NSArray<NSLayoutConstraint *> *trailingBarConstraints = [self valueForKey:@"_trailingBarConstraints"];
     if (!trailingBarConstraints) return;
-    CGFloat constant = GKConfigure.gk_fixedSpace - GKConfigure.gk_navItemRightSpace;
+    CGFloat constant = GKConfigure.gk_fixedSpace - GKEffectiveNavItemRightSpace();
     for (NSLayoutConstraint *constraint in trailingBarConstraints) {
         if (constraint.firstAttribute == NSLayoutAttributeTrailing && constraint.secondAttribute == NSLayoutAttributeTrailing) {
             constraint.constant = constant;

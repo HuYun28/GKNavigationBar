@@ -56,6 +56,25 @@
     self.statusBarStyle = UIStatusBarStyleDefault;
     
     self.gk_safeAreaIncludeNavBar = NO;
+    self.gk_duoHorizontalBarEnabled = NO;
+    self.gk_duoStatusBarRightReserve = 100.0;
+}
+
+/// Duo 单行模式：状态栏不另占高度，导航栏整条覆盖顶部安全区（safeAreaInsets.top）。
+/// 折叠/展开、竖条开关都会实时改变 safeAreaInsets.top，故不做缓存。
+static BOOL GKIsDuoHorizontalStatusBar(void) {
+    if (![GKNavigationBarConfigure sharedInstance].gk_duoHorizontalBarEnabled) return NO;
+    if (![UIDevice isIPhoneDuo] || ![UIDevice isDuoInnerScreen]) return NO;
+    return [UIDevice safeAreaInsets].top > 0;
+}
+
++ (BOOL)gk_shouldUseDuoHorizontalBarForViewController:(UIViewController *)vc {
+    if (!GKIsDuoHorizontalStatusBar()) return NO;
+    if (!vc) return NO;
+    if (@available(iOS 27.1, *)) {
+        return vc.preferredVerticalBarBehavior == UIVerticalBarBehaviorDisabled;
+    }
+    return NO;
 }
 
 - (void)setupCustomConfigure:(void (^)(GKNavigationBarConfigure * _Nonnull))block {
@@ -772,6 +791,10 @@ static NSInteger is35InchScreen = -1;
 }
 
 + (CGFloat)navBarForIphone {
+    if (GKIsDuoHorizontalStatusBar()) {
+        // Duo 单行：状态栏不另占高度，导航栏高度直接等于顶部安全区（展开态 82pt）
+        return [self safeAreaInsets].top;
+    }
     if ([self isLiquidGlass]) {
         return 54;
     }
@@ -812,7 +835,9 @@ static NSInteger is35InchScreen = -1;
     }
     CGFloat result = 0;
     result += [self navBarForIphone];
-    if ([self isLiquidGlass]) { // 液态屏，导航栏y值和安全区域高度一致，导航栏高度变成54
+    if (GKIsDuoHorizontalStatusBar()) {
+        // navBarForIphone 已等于 safeTop，不再叠加，保持 navBarFullHeight = navBarHeight
+    } else if ([self isLiquidGlass]) { // 液态屏，导航栏y值和安全区域高度一致，导航栏高度变成54
         result += safeTop;
     } else if ([self isDynamicIslandScreen]) { // 带灵动岛的屏幕
         // 14 Pro Max - 16 Plus 安全区域顶部高度59，导航栏y值53.666666
@@ -837,6 +862,10 @@ static NSInteger is35InchScreen = -1;
 }
 
 + (CGFloat)navBarFullHeight {
+    if (GKIsDuoHorizontalStatusBar()) {
+        // 状态栏不另占高度，完整高度即导航栏高度
+        return [self navBarForIphone];
+    }
     CGFloat statusBarH = [self statusBarFullHeight];
     CGFloat result = 0;
     if ([self isIPad]) {
