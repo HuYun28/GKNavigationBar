@@ -207,6 +207,13 @@
             @"iPhone18,2" : @"iPhone 17 Pro Max",
             @"iPhone18,3" : @"iPhone 17",
             @"iPhone18,4" : @"iPhone Air",
+            // 2026 新增机型（对应 iOS 27.3 IPSW 固件标识，19,1 为早期预留 ID 兜底）
+            @"iPhone18,5" : @"iPhone 17e",
+            @"iPhone19,1" : @"iPhone 18 Pro",
+            @"iPhone19,2" : @"iPhone 18 Pro",
+            @"iPhone19,3" : @"iPhone 18 Pro Max",
+            @"iPhone19,4" : @"iPhone Duo",
+            @"iPhone19,7" : @"iPhone 18 Pro Max",
             
             @"iPad1,1" : @"iPad 1",
             @"iPad2,1" : @"iPad 2 (WiFi)",
@@ -425,6 +432,14 @@ static NSInteger isIPhone = -1;
     return isIPhone > 0;
 }
 
+static NSInteger isIPhoneDuo = -1;
++ (BOOL)isIPhoneDuo {
+    if (isIPhoneDuo < 0) {
+        isIPhoneDuo = ([[self deviceModel] isEqualToString:@"iPhone19,4"] || [[self deviceName] isEqualToString:@"iPhone Duo"]) ? 1 : 0;
+    }
+    return isIPhoneDuo > 0;
+}
+
 static NSInteger isSimulator = -1;
 + (BOOL)isSimulator {
     if (isSimulator < 0) {
@@ -469,7 +484,7 @@ static NSInteger isDynamicIslandScreen = -1;
 + (BOOL)isDynamicIslandScreen {
     if (![self isIPhone]) return NO;
     if (isDynamicIslandScreen < 0) {
-        NSArray *excludeModels = @[@"iPhone 16e"];
+        NSArray *excludeModels = @[@"iPhone 16e", @"iPhone 17e"];
         NSPredicate *excludePredicate = [NSPredicate predicateWithBlock:^BOOL(id  _Nullable evaluatedObject, NSDictionary<NSString *,id> * _Nullable bindings) {
             return [evaluatedObject isKindOfClass:NSString.class] && [[self deviceName] hasPrefix:evaluatedObject];
         }];
@@ -477,7 +492,7 @@ static NSInteger isDynamicIslandScreen = -1;
             return NO;
         }
         
-        NSArray *models = @[@"iPhone 14 Pro", @"iPhone 15", @"iPhone 16", @"iPhone 17", @"iPhone Air"];
+        NSArray *models = @[@"iPhone 14 Pro", @"iPhone 15", @"iPhone 16", @"iPhone 17", @"iPhone Air", @"iPhone 18 Pro", @"iPhone 18 Pro Max"];
         NSPredicate *predicate = [NSPredicate predicateWithBlock:^BOOL(id  _Nullable evaluatedObject, NSDictionary<NSString *,id> * _Nullable bindings) {
             return [evaluatedObject isKindOfClass:NSString.class] && [[self deviceName] hasPrefix:evaluatedObject];
         }];
@@ -670,6 +685,27 @@ static NSInteger is35InchScreen = -1;
     return is35InchScreen > 0;
 }
 
+/// iPhone Duo 外屏（折叠态）：5.4 英寸，466×678pt
++ (CGSize)screenSizeForDuoOuter {
+    return CGSizeMake(466, 678);
+}
+
+/// iPhone Duo 内屏（展开态）：7.6 英寸横向画布，951×669pt
++ (CGSize)screenSizeForDuoInner {
+    return CGSizeMake(951, 669);
+}
+
+/// 当前是否处于 iPhone Duo 内屏展开态。UIScreen.main 在内屏仍报外屏尺寸，
+/// 因此用 keyWindow 的实际宽度判断（展开态宽 951，远大于外屏 466）。
+/// 折叠/展开会实时切换，故不做 static 缓存。
++ (BOOL)isDuoInnerScreen {
+    if (![self isIPhoneDuo]) return NO;
+    UIWindow *window = [self keyWindow];
+    CGFloat width = window ? CGRectGetWidth(window.bounds) : 0;
+    // 内屏展开宽度约 951，取 800 作为阈值区分外屏 466
+    return width >= 800;
+}
+
 + (CGSize)screenSizeFor69Inch {
     return CGSizeMake(440, 956);
 }
@@ -766,7 +802,10 @@ static NSInteger is35InchScreen = -1;
     CGFloat pixelOne = 1.0 / UIScreen.mainScreen.scale;
     UIEdgeInsets insets = [self safeAreaInsets];
     CGFloat safeTop = insets.top;
-    if ([self isNotchedScreen]) {
+    // iPhone Duo 是折叠屏：内屏展开为横向画布，灵动岛在侧边、中间有折痕保留区，
+    // 四边最大值会把侧边的 left/right 误当顶部安全区，导致导航栏虚高。
+    // 这里对 Duo 只取真实顶部安全区，外屏/内屏都按顶部算，避免撑高导航栏。
+    if (![self isIPhoneDuo] && [self isNotchedScreen]) {
         safeTop = MAX(MAX(insets.left, insets.right), MAX(insets.top, insets.bottom));
     }
     CGFloat result = 0;
@@ -828,7 +867,7 @@ static NSInteger is35InchScreen = -1;
 
 + (CGFloat)statusBarFullHeight {
     if (!UIApplication.sharedApplication.statusBarHidden) {
-        return UIApplication.sharedApplication.statusBarFrame.size.height;
+        return [self statusBarFrame].size.height;
     }
     if ([self isIPad]) {
         return [self isNotchedScreen] ? 24 : 20;

@@ -124,6 +124,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (class, nonatomic, readonly) BOOL isIPad;
 @property (class, nonatomic, readonly) BOOL isIPod;
 @property (class, nonatomic, readonly) BOOL isIPhone;
+/// 是否 iPhone Duo（折叠屏，iPhone19,4）
+@property (class, nonatomic, readonly) BOOL isIPhoneDuo;
+/// 是否处于 iPhone Duo 内屏展开态（实时判断，随折叠切换）
+@property (class, nonatomic, readonly) BOOL isDuoInnerScreen;
 @property (class, nonatomic, readonly) BOOL isSimulator;
 @property (class, nonatomic, readonly) BOOL isMac;
 
@@ -180,6 +184,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// iPhone 4
 @property (class, nonatomic, readonly) BOOL is35InchScreen;
+
+/// iPhone Duo 外屏（折叠态）466×678pt
+@property (class, nonatomic, readonly) CGSize screenSizeForDuoOuter;
+/// iPhone Duo 内屏（展开态）951×669pt
+@property (class, nonatomic, readonly) CGSize screenSizeForDuoInner;
 
 @property (class, nonatomic, readonly) CGSize screenSizeFor69Inch;
 @property (class, nonatomic, readonly) CGSize screenSizeFor67InchAndiPhone14Later;
